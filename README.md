@@ -70,25 +70,7 @@ Tools & Technologies:-
 - Simulation: Icarus Verilog
 - Waveform Analysis: GTKWave
 
-Project Structure:-
 
-Digital-Controller-Project/
-│
-├── README.md
-│
-├── design/
-│   └── controller.v
-│
-├── testbench/
-│   └── testbench.v
-│
-├── documentation/
-│   ├── truth_table.png
-│   ├── logic_specification.md
-│   └── timing_analysis.md
-│
-└── simulation/
-    └── waveform.png
 
 Verification & Validation:-
 
