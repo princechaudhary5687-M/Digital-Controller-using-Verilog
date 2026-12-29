@@ -1,0 +1,88 @@
+module tb_digital_controller;
+
+reg clk;
+reg reset;
+reg enable;
+reg input_a;
+reg input_b;
+
+wire output_y;
+
+integer i;
+integer pass_count;
+integer fail_count;
+
+reg expected_y;
+
+digital_controller DUT (
+    .clk(clk),
+    .reset(reset),
+    .enable(enable),
+    .input_a(input_a),
+    .input_b(input_b),
+    .output_y(output_y)
+);
+
+// Clock generation
+initial begin
+    clk = 0;
+    forever #5 clk = ~clk;
+end
+
+// Test all 16 combinations
+initial begin
+
+    pass_count = 0;
+    fail_count = 0;
+
+    for (i = 0; i < 16; i = i + 1)
+    begin
+
+        @(negedge clk);
+
+        reset   = (i >> 3) & 1;
+        enable  = (i >> 2) & 1;
+        input_a = (i >> 1) & 1;
+        input_b = i & 1;
+
+        expected_y = (~reset) & enable & input_a & input_b;
+
+        @(posedge clk);
+        #1;
+
+        if (output_y === expected_y)
+        begin
+            $display("PASS: R=%b E=%b A=%b B=%b Y=%b",
+                     reset, enable, input_a, input_b, output_y);
+
+            pass_count = pass_count + 1;
+        end
+
+        else
+        begin
+            $display("FAIL: R=%b E=%b A=%b B=%b Expected=%b Actual=%b",
+                     reset, enable, input_a, input_b,
+                     expected_y, output_y);
+
+            fail_count = fail_count + 1;
+        end
+
+    end
+
+    $display("--------------------------------");
+    $display("VALIDATION SUMMARY");
+    $display("Total Tests: 16");
+    $display("Passed: %0d", pass_count);
+    $display("Failed: %0d", fail_count);
+    $display("--------------------------------");
+
+    if (fail_count == 0)
+        $display("FINAL RESULT: ALL TESTS PASSED");
+    else
+        $display("FINAL RESULT: VALIDATION FAILED");
+
+    $finish;
+
+end
+
+endmodule
